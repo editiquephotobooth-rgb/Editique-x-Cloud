@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://editique.onrender.com/api/$1" },
-    { "source": "/media/(.*)", "destination": "https://editique.onrender.com/media/$1" }
+    { "source": "/api/(.*)", "destination": "https://editique-x-cloud.onrender.com/api/$1" },
+    { "source": "/media/(.*)", "destination": "https://editique-x-cloud.onrender.com/media/$1" }
   ]
 }

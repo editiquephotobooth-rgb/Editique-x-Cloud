@@ -3,7 +3,7 @@
 
 export const API_BASE =
   typeof window !== 'undefined' && window.location.hostname.includes('vercel.app')
-    ? 'https://editique.onrender.com'
+    ? 'https://editique-x-cloud.onrender.com'
     : '';
 
 const getCookie = (name) => {
