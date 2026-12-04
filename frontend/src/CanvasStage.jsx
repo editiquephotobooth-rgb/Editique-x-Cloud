@@ -84,6 +84,7 @@ const CanvasStage = forwardRef(function CanvasStage(
   {
     doc, frame, tool, penColor, penSize, eraserSize, smooth, view, setView, size,
     selectedId, setSelectedId, commit, onStrokeEnd, onDuplicate, onDelete,
+    onTextClick, onMoveStart, onTextDismiss,
   },
   ref
 ) {
@@ -104,6 +105,7 @@ const CanvasStage = forwardRef(function CanvasStage(
   const patchRef = useRef(null);
   const coarse = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
   const panRef = useRef(null);
+  const justDragged = useRef(false);
   const spaceRef = useRef(false);
   const viewRef = useRef(view);
   const smoothRef = useRef(smooth);
@@ -113,9 +115,27 @@ const CanvasStage = forwardRef(function CanvasStage(
   const [box, setBox] = useState(null);
   const [fontTick, setFontTick] = useState(0);
 
+  const activeFonts = doc.items
+    .filter((i) => i.type === 'text' && i.fontFamily)
+    .map((i) => `${i.italic ? 'italic ' : ''}${i.bold ? 'bold ' : ''}48px "${i.fontFamily}"`)
+    .join('|');
+
   useEffect(() => {
     document.fonts?.ready.then(() => setFontTick((t) => t + 1));
   }, []);
+
+  useEffect(() => {
+    if (!document.fonts || !activeFonts) return;
+    let alive = true;
+    Promise.all(activeFonts.split('|').map((f) => document.fonts.load(f).catch(() => {}))).then(() => {
+      if (!alive) return;
+      setFontTick((t) => t + 1);
+      stageRef.current?.batchDraw();
+    });
+    return () => {
+      alive = false;
+    };
+  }, [activeFonts]);
 
   // export only the card (not the pan/zoom viewport, shadow or selection box)
   useImperativeHandle(ref, () => ({
@@ -200,7 +220,10 @@ const CanvasStage = forwardRef(function CanvasStage(
       return;
     }
     if (tool === 'select') {
-      if (e.target === e.target.getStage()) setSelectedId(null);
+      if (e.target === e.target.getStage()) {
+        setSelectedId(null);
+        onTextDismiss?.();
+      }
       return;
     }
     const p = pos();
@@ -298,6 +321,8 @@ const CanvasStage = forwardRef(function CanvasStage(
         });
         if (onItem) {
           sel.stopDrag?.();
+          justDragged.current = true;
+          onMoveStart?.();
           gesture.current = null;
           itemGesture.current = {
             id: selectedId,
@@ -405,7 +430,20 @@ const CanvasStage = forwardRef(function CanvasStage(
       scaleY: it.scaleY ?? 1,
       draggable: selectable,
       listening: selectable,
-      onPointerDown: () => selectable && setSelectedId(it.id),
+      onPointerDown: () => {
+        if (!selectable) return;
+        justDragged.current = false;
+        setSelectedId(it.id);
+        if (it.type !== 'text') onTextDismiss?.();
+      },
+      onDragStart: () => {
+        justDragged.current = true;
+        onMoveStart?.();
+      },
+      onTransformStart: () => {
+        justDragged.current = true;
+        onMoveStart?.();
+      },
       onDragMove: updateBox,
       onTransform: updateBox,
       onDragEnd: (e) => patch(it.id, { x: e.target.x(), y: e.target.y() }),
@@ -431,6 +469,8 @@ const CanvasStage = forwardRef(function CanvasStage(
     return (
       <Text
         {...common}
+        onClick={() => selectable && !justDragged.current && onTextClick?.(it.id)}
+        onTap={() => selectable && !justDragged.current && onTextClick?.(it.id)}
         text={it.text}
         width={360}
         offsetX={180}

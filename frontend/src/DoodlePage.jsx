@@ -353,6 +353,12 @@ export default function DoodlePage({ photos, frame, onBack, onFinish }) {
               onStrokeEnd={onStrokeEnd}
               onDuplicate={duplicateSelected}
               onDelete={() => removeItem(selectedId)}
+              onTextClick={(id) => {
+                setSelectedId(id);
+                setPanel('text');
+              }}
+              onMoveStart={() => setPanel((p) => (p === 'text' ? null : p))}
+              onTextDismiss={() => setPanel((p) => (p === 'text' ? null : p))}
             />
           )}
           <div className="zoombar absolute right-2 bottom-2 z-20 flex items-center gap-1">

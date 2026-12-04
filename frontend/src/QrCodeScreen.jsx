@@ -1,13 +1,39 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+const IconCopy = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+  </svg>
+);
 
 export default function QrCodeScreen({ qrData, onBack, onDone }) {
   const [copied, setCopied] = useState(false);
+  const timerRef = useRef(null);
 
-  const handleCopy = () => {
-    if (qrData?.access_url) {
-      navigator.clipboard?.writeText(qrData.access_url);
+  useEffect(() => () => clearTimeout(timerRef.current), []);
+
+  const handleCopy = async () => {
+    const url = qrData?.access_url;
+    if (!url) return;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => setCopied(false), 2200);
+    } catch {
+      /* clipboard blocked */
     }
   };
 
@@ -48,23 +74,30 @@ export default function QrCodeScreen({ qrData, onBack, onDone }) {
             Scan this QR code using your phone to view and download your customized photo strip.
           </p>
 
+          {/* Prominent highlighted Copy Link button */}
+          {qrData?.access_url && (
+            <button
+              type="button"
+              onClick={handleCopy}
+              className={`copy-link-btn hand ${copied ? 'copied' : ''}`}
+              title="Copy photo strip link"
+            >
+              {copied ? (
+                <span>Link Copied! ✓</span>
+              ) : (
+                <>
+                  <IconCopy />
+                  <span>Copy Link</span>
+                </>
+              )}
+            </button>
+          )}
+
           {/* Expiration badge */}
           <div className="flex items-center justify-center gap-1.5 text-sm hand text-[#333] bg-[#fff] border-2 border-[#151515] px-3 py-1 rounded-full">
             <span>⏳</span>
             <span>This QR code will expire in 24 hours.</span>
           </div>
-
-          {/* direct link fallback / copy option */}
-          {qrData?.access_url && (
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="text-xs text-[#555] hover:text-[#151515] underline cursor-pointer mt-1"
-              title="Copy link"
-            >
-              {copied ? 'Link copied! ✓' : 'Copy photo strip link'}
-            </button>
-          )}
         </div>
       </main>
 

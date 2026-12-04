@@ -19,18 +19,28 @@ export const FONTS = [
   'Shadows Into Light',
   'Pacifico',
   'Special Elite',
+  'Gochi Hand',
+  'Dancing Script',
+  'Indie Flower',
+  'Amatic SC',
+  'Fredoka',
+  'Bangers',
+  'Lobster',
+  'Press Start 2P',
+  'Playfair Display',
+  'Courier Prime',
   'Arial',
   'Georgia',
 ];
 
 // 10 sticker slots. Swap these for image URLs later if you want custom artwork.
 export const STICKER_GROUPS = [
-  { name: '💖', items: ['❤️', '💖', '💗', '💘', '💝', '💕', '💋', '🩷', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '😍', '🥰', '😘'] },
-  { name: '✨', items: ['⭐', '🌟', '✨', '💫', '⚡', '🔥', '🎉', '🎊', '🎈', '🎀', '🎁', '👑', '💎', '🪩', '🥳', '🎂'] },
-  { name: '😎', items: ['😎', '😂', '🤪', '😜', '🤩', '😇', '🥹', '😭', '🤭', '😏', '😈', '👻', '🤡', '👽', '🤖', '💀'] },
-  { name: '🌸', items: ['🌈', '🌸', '🌷', '🌹', '🌻', '🌼', '🍀', '🌙', '☀️', '☁️', '❄️', '🦋', '🐝', '🐱', '🐶', '🐰', '🐻', '🦄', '🍄', '🌵'] },
-  { name: '🍓', items: ['🍓', '🍒', '🍑', '🍉', '🍕', '🍔', '🍟', '🍩', '🍪', '🧁', '🍦', '🍭', '🍫', '☕', '🧋', '🍹'] },
-  { name: '🎵', items: ['🎵', '🎶', '🎤', '🎧', '🎸', '📷', '📸', '🎞️', '🎬', '🕶️', '👟', '💄', '✌️', '👍', '🙌', '💅'] },
+  { name: '💖', label: 'Hearts', items: ['❤️', '💖', '💗', '💘', '💝', '💕', '💋', '🩷', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '😍', '🥰', '😘'] },
+  { name: '✨', label: 'Sparkles', items: ['⭐', '🌟', '✨', '💫', '⚡', '🔥', '🎉', '🎊', '🎈', '🎀', '🎁', '👑', '💎', '🪩', '🥳', '🎂'] },
+  { name: '😎', label: 'Faces', items: ['😎', '😂', '🤪', '😜', '🤩', '😇', '🥹', '😭', '🤭', '😏', '😈', '👻', '🤡', '👽', '🤖', '💀'] },
+  { name: '🌸', label: 'Nature', items: ['🌈', '🌸', '🌷', '🌹', '🌻', '🌼', '🍀', '🌙', '☀️', '☁️', '❄️', '🦋', '🐝', '🐱', '🐶', '🐰', '🐻', '🦄', '🍄', '🌵'] },
+  { name: '🍓', label: 'Food', items: ['🍓', '🍒', '🍑', '🍉', '🍕', '🍔', '🍟', '🍩', '🍪', '🧁', '🍦', '🍭', '🍫', '☕', '🧋', '🍹'] },
+  { name: '🎵', label: 'Music', items: ['🎵', '🎶', '🎤', '🎧', '🎸', '📷', '📸', '🎞️', '🎬', '🕶️', '👟', '💄', '✌️', '👍', '🙌', '💅'] },
 ];
 export const STICKERS = STICKER_GROUPS.flatMap((g) => g.items);
 

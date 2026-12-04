@@ -88,22 +88,38 @@ export function BackgroundPanel({ doc, commit }) {
 
 export function StickersPanel({ onAdd }) {
   const [g, setG] = useState(0);
+  const currentGroup = STICKER_GROUPS[g];
   return (
     <div>
-      <Label>Tap a sticker to add it</Label>
-      <div className="flex gap-2 mb-2">
+      <div className="font-marker text-sm mb-1.5 pr-6 flex items-center gap-1.5">
+        <span>Categories</span>
+        <span className="sticker-cat-badge">{currentGroup.label}</span>
+      </div>
+      <div className="sticker-tabs grid grid-cols-6 gap-1 mb-2.5" role="tablist" aria-label="Sticker categories">
         {STICKER_GROUPS.map((grp, k) => (
-          <button key={k} className={`btn ${g === k ? 'active' : ''}`} style={{ minHeight: 40, padding: '0 10px', fontSize: 20 }} onClick={() => setG(k)} aria-label={`Sticker group ${k + 1}`}>
-            {grp.name}
+          <button
+            key={grp.label}
+            type="button"
+            role="tab"
+            aria-selected={g === k}
+            aria-label={grp.label}
+            title={grp.label}
+            className={`sticker-tab ${g === k ? 'active' : ''}`}
+            onClick={() => setG(k)}
+          >
+            <span>{grp.name}</span>
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-5 gap-2">
-        {STICKER_GROUPS[g].items.map((s) => (
-          <button key={s} className="btn text-3xl" style={{ padding: 0, minHeight: 52 }} onClick={() => onAdd(s)}>
-            {s}
-          </button>
-        ))}
+      <div className="border-t-2 border-dashed border-[#151515]/20 pt-2">
+        <div className="text-xs opacity-75 mb-1.5">Tap a sticker to add it</div>
+        <div className="grid grid-cols-5 gap-2">
+          {currentGroup.items.map((s) => (
+            <button key={s} className="btn text-3xl" style={{ padding: 0, minHeight: 52 }} onClick={() => onAdd(s)}>
+              {s}
+            </button>
+          ))}
+        </div>
       </div>
       <p className="text-sm mt-2 opacity-70">
         Drag to move. Turn it with the round handle above it, or twist with two fingers. Drag a corner or pinch to resize. ⧉ duplicates, ✕ deletes.
