@@ -21,3 +21,10 @@ urlpatterns = [
     path('strip/<str:token>/', views.shared_strip_page, name='shared_strip_page'),
     path('strip/<str:token>/download/', views.download_shared_strip, name='shared_strip_download'),
 ]
+
+from . import staff
+urlpatterns += [
+    path('api/staff/login/', staff.staff_login),
+    path('api/staff/strips/', staff.staff_strips),
+    path('api/staff/strips/<int:pk>/delete/', staff.staff_delete),
+]
