@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import BrandLockup from './BrandLockup.jsx';
 import TermsModal from './TermsModal.jsx';
 
 // positions inside the booth drawing, as fractions of its width / height
@@ -206,14 +207,7 @@ export default function Home({ onStart }) {
 
   return (
     <div className="relative flex-1 h-full flex flex-col items-center justify-center overflow-y-auto scroll-hide px-5 py-4">
-      <h1 className="brand" aria-label="Editique">
-        <span className="brand-hl" aria-hidden />
-        {'EDITIQUE'.split('').map((c, i) => (
-          <span key={i} aria-hidden className="brand-letter" style={{ animationDelay: `${i * 0.09}s, ${1.4 + i * 0.12}s` }}>
-            {c}
-          </span>
-        ))}
-      </h1>
+      <BrandLockup size="hero" className="mb-1" />
       <p className="hand text-lg text-center -rotate-1 mb-2 tagline">photo booth · doodle studio</p>
 
       <CoinBooth onStart={onStart} agreed={agreed} onRequireConsent={handleRequireConsent} />

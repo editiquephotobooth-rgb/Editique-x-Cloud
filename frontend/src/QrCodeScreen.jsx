@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import BrandLockup from './BrandLockup.jsx';
 
 const IconCopy = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -44,7 +45,7 @@ export default function QrCodeScreen({ qrData, onBack, onDone }) {
         <button className="icon-btn" onClick={onBack} aria-label="Back to editing" title="Back to editing">
           ‹
         </button>
-        <h1 className="title-box text-base">EDITIQUE</h1>
+        <BrandLockup size="compact" />
         <span style={{ width: 40 }} />
       </header>
 
