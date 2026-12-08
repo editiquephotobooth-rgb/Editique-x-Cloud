@@ -269,9 +269,7 @@ def download_shared_strip(request, token):
     if strip.image.url.startswith('http'):
         url = strip.image.url
         filename = f"editique-strip-{strip.id}.png"
-        if '/image/upload/' in url:
-            url = url.replace('/image/upload/', '/image/upload/fl_attachment/', 1)
-        elif '/storage/v1/object/public/' in url:
+        if '/storage/v1/object/public/' in url:
             sep = '&' if '?' in url else '?'
             url = f"{url}{sep}download={filename}"
         return _cors(HttpResponseRedirect(url))

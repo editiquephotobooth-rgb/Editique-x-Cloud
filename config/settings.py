@@ -115,7 +115,7 @@ CSRF_TRUSTED_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173'] + [
     o.strip() for o in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()
 ]
 
-# --- Database: Postgres on the server (DATABASE_URL from Supabase/Neon), SQLite locally ---
+# --- Database: Postgres on the server (DATABASE_URL from Supabase), SQLite locally ---
 if os.environ.get('DATABASE_URL'):
     import dj_database_url
     DATABASES['default'] = dj_database_url.parse(
@@ -124,16 +124,15 @@ if os.environ.get('DATABASE_URL'):
         ssl_require=not DEBUG,
     )
 
-# --- Strip images: Supabase Storage, Cloudinary, or local media/ folder ---
-if os.environ.get('SUPABASE_URL') and os.environ.get('SUPABASE_SERVICE_KEY'):
-    _default_storage = 'photobooth.storage.SupabaseStorage'
-elif os.environ.get('CLOUDINARY_URL'):
-    _default_storage = 'photobooth.storage.CloudinaryStorage'
-else:
-    _default_storage = 'django.core.files.storage.FileSystemStorage'
-
+# --- Strip images: Supabase Storage when configured, local media/ folder otherwise ---
 STORAGES = {
-    'default': {'BACKEND': _default_storage},
+    'default': {
+        'BACKEND': (
+            'photobooth.storage.SupabaseStorage'
+            if os.environ.get('SUPABASE_URL') and os.environ.get('SUPABASE_SERVICE_KEY')
+            else 'django.core.files.storage.FileSystemStorage'
+        ),
+    },
     'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
 }
 

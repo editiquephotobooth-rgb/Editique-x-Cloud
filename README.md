@@ -88,8 +88,10 @@ $env:CSRF_TRUSTED_ORIGINS = "http://localhost:5173"
 | `ALLOWED_HOSTS` | Yes in production | Your backend address with no `https://`, e.g. `my-api.onrender.com`. |
 | `CSRF_TRUSTED_ORIGINS` | Production | Your frontend address, e.g. `https://my-site.vercel.app`. |
 | `DEBUG` | Local only | `True` for local development. |
-| `CLOUDINARY_URL` | Optional | Stores finished strips online. Without it they are saved in a local `media/` folder. |
-| `DATABASE_URL` | Optional | Postgres address. Without it a local SQLite file is used. |
+| `SUPABASE_URL` | Production | Your Supabase project URL (`https://xxxx.supabase.co`). Stores finished strips in Supabase Storage. |
+| `SUPABASE_SERVICE_KEY` | Production | Supabase secret / `service_role` API key for uploading strips. |
+| `SUPABASE_BUCKET` | Optional | Public Supabase Storage bucket name (defaults to `cloud-coffee-strips`). |
+| `DATABASE_URL` | Production | Supabase Postgres Session pooler URI. Without it a local SQLite file is used. |
 
 **Step 5. Create the database tables**
 
@@ -172,7 +174,7 @@ Frames are transparent PNGs, so the photos show through the windows. The current
 2. Settings:
    - **Build command:** `pip install -r requirements.txt`
    - **Start command:** `python manage.py migrate && gunicorn config.wsgi`
-3. Add environment variables: `SECRET_KEY`, `ALLOWED_HOSTS` (your Render address with no `https://`), and optionally `CLOUDINARY_URL` and `DATABASE_URL`.
+3. Add environment variables: `SECRET_KEY`, `ALLOWED_HOSTS` (your Render address with no `https://`), `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `DATABASE_URL`, and optionally `SUPABASE_BUCKET`.
 4. Open `https://YOUR-SERVICE.onrender.com/api/auth/csrf/`. It should show `{"ok": true}`.
 
 The free plan sleeps when idle, so the first request after a break can take up to a minute.
