@@ -43,6 +43,7 @@ async function call(path, { method = 'GET', body, token } = {}) {
 export default function Staff() {
   const [token, setToken] = useState(readToken);
   const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
   const [strips, setStrips] = useState(null);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState('');
@@ -89,6 +90,7 @@ export default function Staff() {
       const d = await call('/login/', { method: 'POST', body: { password } });
       saveToken(d.token);
       setPassword('');
+      setShowPw(false);
       setToken(d.token);
     } catch (err) {
       setError(err.message);
@@ -112,15 +114,36 @@ export default function Staff() {
       <div className="min-h-screen flex items-center justify-center p-4 bg-[#f6f6f6]">
         <form onSubmit={login} className="w-full max-w-sm bg-white border-2 border-[#151515] rounded-2xl p-6 flex flex-col gap-3">
           <h1 className="title-box text-xl text-center">STAFF</h1>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
-            autoComplete="current-password"
-            autoFocus
-            className="border-2 border-[#151515] rounded-lg px-3 py-2"
-          />
+          <div style={{ position: 'relative' }}>
+            <input
+              type={showPw ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Password"
+              autoComplete="current-password"
+              autoFocus
+              className="border-2 border-[#151515] rounded-lg px-3 py-2"
+              style={{ width: '100%', paddingRight: '4.5rem', boxSizing: 'border-box' }}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPw((v) => !v)}
+              aria-label={showPw ? 'Hide password' : 'Show password'}
+              style={{
+                position: 'absolute',
+                right: '0.75rem',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                textDecoration: 'underline',
+                fontSize: '0.875rem',
+              }}
+            >
+              {showPw ? 'Hide' : 'Show'}
+            </button>
+          </div>
           {error && <p className="text-red-600 text-sm">{error}</p>}
           <button className="btn" disabled={busy || !password}>
             {busy ? 'Checking...' : 'Sign in'}
