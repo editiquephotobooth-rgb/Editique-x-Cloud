@@ -45,7 +45,15 @@ export default function SharedStrip({ token, onGoToBooth }) {
     };
   }, [token]);
 
-  const imgUrl = data?.url ? (data.url.startsWith('http') ? data.url : API_BASE + data.url) : '';
+  const isAbsoluteUrl = Boolean(data?.url?.startsWith('http'));
+  const downloadUrl = data?.download_url
+    ? data.download_url.startsWith('http')
+      ? data.download_url
+      : API_BASE + data.download_url
+    : '';
+  // When backend uses local media storage (relative /media/...), Django does not serve /media/
+  // when DEBUG=False in production, so load via the Django download endpoint instead.
+  const imgUrl = data?.url ? (isAbsoluteUrl ? data.url : downloadUrl || API_BASE + data.url) : '';
 
   const handleDownload = async () => {
     if (!imgUrl) return;
@@ -53,6 +61,7 @@ export default function SharedStrip({ token, onGoToBooth }) {
     try {
       // Fetch image as blob for reliable cross-browser download
       const res = await fetch(imgUrl);
+      if (!res.ok) throw new Error('Download failed');
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -64,7 +73,7 @@ export default function SharedStrip({ token, onGoToBooth }) {
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     } catch {
       // Fallback: direct download link
-      const fallbackUrl = data.download_url || data.url;
+      const fallbackUrl = downloadUrl || imgUrl;
       window.open(fallbackUrl, '_blank');
     } finally {
       setDownloading(false);

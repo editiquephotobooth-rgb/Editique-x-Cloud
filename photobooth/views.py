@@ -7,7 +7,7 @@ import qrcode
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from django.http import FileResponse, JsonResponse
+from django.http import FileResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
@@ -261,16 +261,22 @@ def download_shared_strip(request, token):
         return _err('Invalid QR code. Photo strip not found.', 404)
 
     if strip.is_expired():
-        return JsonResponse({
+        return _cors(JsonResponse({
             'error': 'This QR code has expired. Please generate a new one to access your photo strip.',
             'expired': True,
-        }, status=410)
+        }, status=410))
+
+    if strip.image.url.startswith('http'):
+        url = strip.image.url
+        if '/image/upload/' in url:
+            url = url.replace('/image/upload/', '/image/upload/fl_attachment/', 1)
+        return _cors(HttpResponseRedirect(url))
 
     try:
         response = FileResponse(strip.image.open('rb'), content_type='image/png')
         filename = f"editique-strip-{strip.id}.png"
         response['Content-Disposition'] = f'attachment; filename="{filename}"'
-        return response
+        return _cors(response)
     except Exception:
         return _err('Could not read image file.', 500)
 
