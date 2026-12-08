@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import TermsModal from './TermsModal.jsx';
 
 // positions inside the booth drawing, as fractions of its width / height
 const SLOT = { x: 59 / 300, y: 231 / 330 };
@@ -36,7 +37,7 @@ const Sparkle = ({ ch, style }) => (
 );
 
 // The booth: drag the coin from the table into the coin slot to go to the frames.
-function CoinBooth({ onStart }) {
+function CoinBooth({ onStart, agreed, onRequireConsent }) {
   const box = useRef(null);
   const drag = useRef(null);
   const [off, setOff] = useState({ x: 0, y: 0 });
@@ -58,6 +59,10 @@ function CoinBooth({ onStart }) {
   };
   const down = (e) => {
     if (state === 'in') return;
+    if (!agreed) {
+      onRequireConsent?.();
+      return;
+    }
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { sx: e.clientX - off.x, sy: e.clientY - off.y, x: off.x, y: off.y, moved: 0 };
     setHint(false);
@@ -89,6 +94,10 @@ function CoinBooth({ onStart }) {
   const key = (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
+      if (!agreed) {
+        onRequireConsent?.();
+        return;
+      }
       if (state !== 'in') insert();
     }
   };
@@ -181,8 +190,22 @@ function CoinBooth({ onStart }) {
 }
 
 export default function Home({ onStart }) {
+  const [agreed, setAgreed] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
+  const [needConsent, setNeedConsent] = useState(false);
+  const consentTimer = useRef(null);
+
+  useEffect(() => () => clearTimeout(consentTimer.current), []);
+
+  const handleRequireConsent = () => {
+    setNeedConsent(false);
+    requestAnimationFrame(() => setNeedConsent(true));
+    clearTimeout(consentTimer.current);
+    consentTimer.current = setTimeout(() => setNeedConsent(false), 2600);
+  };
+
   return (
-    <div className="relative flex-1 h-full flex flex-col items-center justify-center overflow-y-auto scroll-hide px-5 py-6">
+    <div className="relative flex-1 h-full flex flex-col items-center justify-center overflow-y-auto scroll-hide px-5 py-4">
       <h1 className="brand" aria-label="Editique">
         <span className="brand-hl" aria-hidden />
         {'EDITIQUE'.split('').map((c, i) => (
@@ -191,18 +214,61 @@ export default function Home({ onStart }) {
           </span>
         ))}
       </h1>
-      <p className="hand text-lg text-center -rotate-1 mb-3 tagline">photo booth · doodle studio</p>
+      <p className="hand text-lg text-center -rotate-1 mb-2 tagline">photo booth · doodle studio</p>
 
-      <CoinBooth onStart={onStart} />
+      <CoinBooth onStart={onStart} agreed={agreed} onRequireConsent={handleRequireConsent} />
 
-      <div className="coin-guide-wrap flex flex-col items-center gap-1.5 mt-4">
+      <div className="coin-guide-wrap flex flex-col items-center gap-1.5 mt-3">
         <p className="coin-guide hand text-center">
           Drag the coin into the slot to start!
         </p>
         <p className="hand text-xs sm:text-sm text-center text-[#151515]/80">
           (or press Tab &amp; Enter)
         </p>
+
+        <div className={`consent-box mt-1.5 ${needConsent ? 'consent-alert' : ''}`}>
+          <label className="flex items-center justify-center gap-2 cursor-pointer select-none text-xs sm:text-sm text-[#151515]">
+            <input
+              type="checkbox"
+              className="consent-check"
+              checked={agreed}
+              onChange={(e) => {
+                setAgreed(e.target.checked);
+                if (e.target.checked) setNeedConsent(false);
+              }}
+            />
+            <span className="hand leading-snug">
+              I agree to the{' '}
+              <button
+                type="button"
+                className="underline font-bold cursor-pointer hover:opacity-75"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setTermsOpen(true);
+                }}
+              >
+                Terms of Use &amp; Privacy Policy
+              </button>
+            </span>
+          </label>
+          {needConsent && (
+            <p className="hand text-xs text-center text-[#c0262d] mt-1" role="alert">
+              Please agree to the Terms &amp; Privacy Policy before starting!
+            </p>
+          )}
+        </div>
       </div>
+
+      <TermsModal
+        open={termsOpen}
+        onClose={() => setTermsOpen(false)}
+        showAgreeButton
+        onAgree={() => {
+          setAgreed(true);
+          setNeedConsent(false);
+        }}
+      />
     </div>
   );
 }
